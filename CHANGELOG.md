@@ -1,6 +1,17 @@
 # Changelog
 
-## 1.1.0
+## 1.1.1
+
+### Fixed
+
+- **PTZ / Multicast schema xmlns for strict firmwares** - `PanTilt` and `Zoom` from
+  `ptzVectorToBuild` now set `xmlns="http://www.onvif.org/ver10/schema"` so they do not inherit
+  the PTZ (or Search) WSDL default namespace. Fixes ContinuousMove / AbsoluteMove / RelativeMove
+  (and related speed / Search PTZ filter paths) on UNV and other strict devices that reject
+  well-formedness when vectors stay in the WSDL NS (#555). The same helper also forwards optional
+  `space` URIs when set on `Vector2D` / `Vector1D`. `multicastConfiguration` likewise declares the
+  schema xmlns on `Multicast` so Address/Port children inherit `tt` (Media1/2, AnalyticsDevice,
+  Display).
 
 ### Changed
 
