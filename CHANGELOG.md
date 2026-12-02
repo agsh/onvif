@@ -13,6 +13,8 @@
   schema xmlns on `Multicast` so Address/Port children inherit `tt` (Media1/2, AnalyticsDevice,
   Display).
 
+## 1.1.0
+
 ### Changed
 
 - **Stack ONVIF SOAP XML parser** - `parseXml` is a zero-dependency, single-pass stack walker
