@@ -62,7 +62,9 @@ describe('toOnvifXMLSchemaObject', () => {
   });
 
   describe('multicastConfiguration', () => {
-    it('serializes IPv4 and IPv6 addresses', () => {
+    const SCHEMA_XMLNS = 'http://www.onvif.org/ver10/schema';
+
+    it('serializes IPv4 and IPv6 addresses with schema xmlns', () => {
       expect(
         multicastConfiguration({
           address: { type: 'IPv4', IPv4Address: '239.0.0.1', IPv6Address: 'ff02::1' },
@@ -71,6 +73,7 @@ describe('toOnvifXMLSchemaObject', () => {
           autoStart: true,
         }),
       ).toEqual({
+        $: { xmlns: SCHEMA_XMLNS },
         Address: {
           Type: 'IPv4',
           IPv4Address: '239.0.0.1',
@@ -125,15 +128,51 @@ describe('toOnvifXMLSchemaObject', () => {
   });
 
   describe('ptzVectorToBuild', () => {
-    it('serializes panTilt and zoom', () => {
+    const SCHEMA_XMLNS = 'http://www.onvif.org/ver10/schema';
+
+    it('serializes panTilt and zoom with schema xmlns', () => {
       expect(ptzVectorToBuild({ panTilt: { x: 0.1, y: -0.2 }, zoom: { x: 0.5 } })).toEqual({
-        PanTilt: { $: { x: 0.1, y: -0.2 } },
-        Zoom: { $: { x: 0.5 } },
+        PanTilt: { $: { xmlns: SCHEMA_XMLNS, x: 0.1, y: -0.2 } },
+        Zoom: { $: { xmlns: SCHEMA_XMLNS, x: 0.5 } },
+      });
+    });
+
+    it('forwards optional space URIs', () => {
+      expect(
+        ptzVectorToBuild({
+          panTilt: {
+            x: 0,
+            y: 1,
+            space: 'http://www.onvif.org/ver10/tptz/PanTiltSpaces/VelocityGenericSpace',
+          },
+          zoom: {
+            x: 0.2,
+            space: 'http://www.onvif.org/ver10/tptz/ZoomSpaces/VelocityGenericSpace',
+          },
+        }),
+      ).toEqual({
+        PanTilt: {
+          $: {
+            xmlns: SCHEMA_XMLNS,
+            x: 0,
+            y: 1,
+            space: 'http://www.onvif.org/ver10/tptz/PanTiltSpaces/VelocityGenericSpace',
+          },
+        },
+        Zoom: {
+          $: {
+            xmlns: SCHEMA_XMLNS,
+            x: 0.2,
+            space: 'http://www.onvif.org/ver10/tptz/ZoomSpaces/VelocityGenericSpace',
+          },
+        },
       });
     });
 
     it('omits missing axes', () => {
-      expect(ptzVectorToBuild({ zoom: { x: 1 } })).toEqual({ Zoom: { $: { x: 1 } } });
+      expect(ptzVectorToBuild({ zoom: { x: 1 } })).toEqual({
+        Zoom: { $: { xmlns: SCHEMA_XMLNS, x: 1 } },
+      });
       expect(ptzVectorToBuild({})).toEqual({});
     });
   });

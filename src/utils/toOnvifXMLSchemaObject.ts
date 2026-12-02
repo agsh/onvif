@@ -5,6 +5,7 @@
 
 import { Config, ItemList, MulticastConfiguration, StreamSetup } from '../interfaces/onvif';
 import { PTZVector } from '../interfaces/common';
+import { TT_NS } from './xml';
 
 export type XSAny = Record<string, any> | undefined;
 
@@ -42,6 +43,7 @@ export function config(config: Config) {
 
 export function multicastConfiguration(multicast: MulticastConfiguration) {
   return {
+    $: { xmlns: TT_NS },
     Address: {
       Type: multicast.address.type,
       ...(multicast.address.IPv4Address && { IPv4Address: multicast.address.IPv4Address }),
@@ -56,11 +58,11 @@ export function multicastConfiguration(multicast: MulticastConfiguration) {
 export function streamSetupToBuild({ stream, transport }: StreamSetup) {
   return {
     Stream: {
-      $: { xmlns: 'http://www.onvif.org/ver10/schema' },
-      _: stream
+      $: { xmlns: TT_NS },
+      _: stream,
     },
     Transport: {
-      $: { xmlns: 'http://www.onvif.org/ver10/schema' },
+      $: { xmlns: TT_NS },
       Protocol: transport.protocol,
       ...(transport.tunnel && {
         Tunnel: {
@@ -71,20 +73,28 @@ export function streamSetupToBuild({ stream, transport }: StreamSetup) {
   };
 }
 
+/**
+ * Vector2D / Vector1D (PanTilt / Zoom) are schema elements under PTZSpeed/PTZVector.
+ * They must not inherit the PTZ/Media/Search WSDL default xmlns (#555).
+ */
 export function ptzVectorToBuild(vector: PTZVector) {
   return {
     ...(vector.panTilt && {
       PanTilt: {
         $: {
+          xmlns: TT_NS,
           x: vector.panTilt.x,
           y: vector.panTilt.y,
+          ...(vector.panTilt.space && { space: vector.panTilt.space }),
         },
       },
     }),
     ...(vector.zoom && {
       Zoom: {
         $: {
+          xmlns: TT_NS,
           x: vector.zoom.x,
+          ...(vector.zoom.space && { space: vector.zoom.space }),
         },
       },
     }),
