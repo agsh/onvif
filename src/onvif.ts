@@ -995,7 +995,7 @@ export class Onvif extends EventEmitter<OnvifEvents> {
           // Non-2xx with HTML/proxy noise: fail before xml2js. SOAP-looking bodies still parse
           // (some stacks return Fault with HTTP 500).
           const httpOk = statusCode !== undefined && statusCode >= 200 && statusCode < 300;
-          if (!httpOk && !/<\s*(?:\w+:)?(?:Envelope|Fault)\b/i.test(xml)) {
+          if (!httpOk && !/<\s*(?:[\w.-]+:)?(?:Envelope|Fault)\b/i.test(xml)) {
             fail(
               new OnvifResponseError(`Unexpected HTTP ${statusCode ?? 'unknown'} response (non-SOAP body)`, {
                 xml,
