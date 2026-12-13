@@ -105,6 +105,7 @@ beforeAll(async () => {
 describe('Discovery IPv6 + happytime (integration)', () => {
   it('discovers Happytimesoft via udp6 / FF02::C when the server answers', async () => {
     if (!hasNonInternalIpv6()) {
+      // eslint-disable-next-line no-console
       console.warn('No non-loopback IPv6 on this host — skipping IPv6 discovery integration assert');
       return;
     }
@@ -136,6 +137,7 @@ describe('Discovery IPv6 + happytime (integration)', () => {
     }
 
     if (happy.length === 0) {
+      // eslint-disable-next-line no-console
       console.warn(
         'Happytime did not answer IPv6 WS-Discovery (udp6 → FF02::C). ' +
           `Socket/parse errors: ${errors.map((e) => e.message).join('; ') || 'none'}. ` +

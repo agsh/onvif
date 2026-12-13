@@ -44,7 +44,7 @@ import type {
   Service as DeviceService,
 } from './interfaces/devicemgmt';
 import type { ReferenceToken } from './interfaces/common';
-import Events, { type NotificationMessage } from './events';
+import { Events, type NotificationMessage } from './events';
 import type Replay from './services/replay';
 import type Imaging from './services/imaging';
 import type Recording from './services/recording';

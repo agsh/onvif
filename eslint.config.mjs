@@ -88,6 +88,7 @@ export default tseslint.config(
       '**/*.js',
       '**/*.cjs',
       '**/*.mjs',
+      '!examples/**',
       'bun.plugin.ts',
     ],
   },
@@ -126,6 +127,29 @@ export default tseslint.config(
         },
       },
     },
+  },
+  {
+    files: ['examples/**/*.{js,cjs,mjs}'],
+    ...eslint.configs.recommended,
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      ...eslint.configs.recommended.rules,
+      ...commonRules,
+    },
+  },
+  {
+    files: ['examples/**/*.mjs'],
+    languageOptions: { sourceType: 'module' },
+  },
+  {
+    // Examples and the cleanup CLI print their results
+    files: ['examples/**', 'cleanupInterfaces.ts'],
+    rules: { 'no-console': 'off' },
   },
   {
     files: jestTestTs,

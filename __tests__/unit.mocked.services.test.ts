@@ -10,7 +10,7 @@ import Credential from '../src/credential';
 import Device from '../src/services/device';
 import DeviceIO from '../src/services/deviceio';
 import DoorControl from '../src/services/doorcontrol';
-import Events from '../src/events';
+import { Events } from '../src/events';
 import Recording from '../src/services/recording';
 import Schedule from '../src/services/schedule';
 import { Onvif } from '../src/onvif';

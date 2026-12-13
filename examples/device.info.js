@@ -28,7 +28,7 @@ const PASSWORD = 'admin';
   await onvif.device.getServices({ includeCapability: true });
 
   console.log('Device information:', info);
-  console.log('Hostname:', hostname.name, '(fromDHCP:', hostname.fromDHCP + ')');
+  console.log('Hostname:', hostname.name, '(fromDHCP:', `${hostname.fromDHCP})`);
   console.log(
     'Scopes:',
     scopes.map((s) => s.scopeItem),

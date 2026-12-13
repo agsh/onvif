@@ -11,7 +11,7 @@ import Credential from '../src/credential';
 import Device from '../src/services/device';
 import { Onvif } from '../src/onvif';
 import { lazyService } from '../src/services/service';
-import Events from '../src/events';
+import { Events } from '../src/events';
 import { OnvifSoapFaultError } from '../src/utils';
 
 describe('Service options and builders', () => {
