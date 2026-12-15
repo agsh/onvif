@@ -265,6 +265,46 @@ describe('SOAP Content-Type action (#497 / v0 parity)', () => {
     }
   });
 
+  it('parses a non-2xx SOAP Fault whose prefix has a hyphen (SOAP-ENV)', async () => {
+    // Reolink answers a PullMessages like this now and then
+    const fault =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://www.w3.org/2003/05/soap-envelope">' +
+      '<SOAP-ENV:Body><SOAP-ENV:Fault><SOAP-ENV:Code><SOAP-ENV:Value>SOAP-ENV:Sender</SOAP-ENV:Value></SOAP-ENV:Code>' +
+      '<SOAP-ENV:Reason><SOAP-ENV:Text xml:lang="en"/></SOAP-ENV:Reason></SOAP-ENV:Fault></SOAP-ENV:Body>' +
+      '</SOAP-ENV:Envelope>\r\n';
+    const server = http.createServer((_req, res) => {
+      res.writeHead(400, { 'Content-Type': 'application/soap+xml' });
+      res.end(fault);
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+
+    try {
+      const onvif = new Onvif({
+        hostname: '127.0.0.1',
+        port,
+        username: 'onvif',
+        password: 'secret',
+        autoConnect: false,
+        agent: false,
+        useWSSecurity: false,
+      });
+      await expect(
+        onvif.request({
+          body: {
+            GetServices: {
+              $: { xmlns: DEVICE_NS },
+              IncludeCapability: true,
+            },
+          },
+        }),
+      ).rejects.toMatchObject({ name: 'OnvifSoapFaultError' });
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+    }
+  });
+
   it('aborts when Content-Length exceeds maxResponseBytes', async () => {
     const server = http.createServer((_req, res) => {
       res.writeHead(200, {
