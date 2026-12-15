@@ -21,7 +21,7 @@ import PTZ from '../src/services/ptz';
 import AppMgmt from '../src/services/appmgmt';
 import Credential from '../src/credential';
 import Device from '../src/services/device';
-import Events, { Subscription } from '../src/events';
+import { Events, Subscription } from '../src/events';
 import { Onvif } from '../src/onvif';
 
 const ISO = '2024-06-15T12:30:45.000Z';
