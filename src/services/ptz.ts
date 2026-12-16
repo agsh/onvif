@@ -10,6 +10,7 @@ import Service from './service';
 import { GeoLocation, PTZStatus, PTZVector, ReferenceToken } from '../interfaces/common';
 import { coercePTZStatus, OnvifValidationError } from '../utils';
 import { ptzVectorToBuild } from '../utils/toOnvifXMLSchemaObject';
+import { isMissingToken } from '../utils/token';
 import {
   AuxiliaryData,
   PTZConfiguration,
@@ -281,7 +282,7 @@ export default class PTZ extends Service {
    */
   async getConfiguration(options: Partial<GetConfiguration> = {}): Promise<PTZConfiguration> {
     const PTZConfigurationToken = options.PTZConfigurationToken ?? this.onvif.activeMediaProfile?.ptzConfigurationToken;
-    if (!PTZConfigurationToken) {
+    if (isMissingToken(PTZConfigurationToken)) {
       throw new OnvifValidationError(
         'PTZConfigurationToken is required (pass it or connect with a profile that has PTZConfiguration)',
       );

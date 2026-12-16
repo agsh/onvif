@@ -109,6 +109,7 @@ import {
   type UpdateVideoEncoderConfiguration,
 } from '../utils';
 import { config, multicastConfiguration, streamSetupToBuild, xsany } from '../utils/toOnvifXMLSchemaObject';
+import { isMissingToken } from '../utils/token';
 
 export interface GetStreamUriOptions {
   profileToken?: ReferenceToken;
@@ -815,7 +816,7 @@ export default class Media extends Service {
     fallback: ReferenceToken | undefined,
   ): ReferenceToken {
     const token = configurationToken ?? fallback;
-    if (!token) {
+    if (isMissingToken(token)) {
       throw new OnvifValidationError(
         'configurationToken is required (pass it or connect with a profile that exposes this configuration)',
       );
