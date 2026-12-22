@@ -21,3 +21,13 @@ describe('entities', () => {
     expect(performance.now() - started).toBeLessThan(1000);
   });
 });
+
+describe('names', () => {
+  it('are converted alike once the name cache is full', () => {
+    const names = Array.from({ length: 6000 }, (_, index) => `Name${index}`);
+    const xml = `<a>${names.map((name) => `<${name}>1</${name}>`).join('')}</a>`;
+    const keys = names.map((name) => name.replace('N', 'n'));
+    expect(Object.keys(parseXml(xml).a)).toEqual(keys);
+    expect(Object.keys(parseXml(xml).a)).toEqual(keys);
+  });
+});

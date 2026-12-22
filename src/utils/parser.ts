@@ -63,6 +63,9 @@ function coerceXmlValue(value: string): string | number | boolean {
 
 /** Cache localName -> camelCase key (ONVIF tag set is small and repeats heavily). */
 const CAMEL_CACHE = new Map<string, string>();
+/** Limits for the cache, as a device can send any names: ONVIF has some 1500, up to 53 characters. */
+const CAMEL_CACHE_MAX_NAMES = 4096;
+const CAMEL_CACHE_MAX_LENGTH = 100;
 
 /**
  * Lowercase the first letter only when the second char is a lowercase letter.
@@ -93,7 +96,7 @@ function toCamelCaseFast(local: string): string {
   return local.charAt(0).toLowerCase() + local.slice(1);
 }
 
-/** Strip `prefix:` then camelCase, with a process-wide cache. */
+/** Strip `prefix:` then camelCase, with a process-wide cache of limited size. */
 function elementKey(rawName: string): string {
   const colon = rawName.indexOf(':');
   const local = colon === -1 ? rawName : rawName.slice(colon + 1);
@@ -104,7 +107,9 @@ function elementKey(rawName: string): string {
   assertSafeName(local);
   const key = toCamelCaseFast(local);
   assertSafeName(key);
-  CAMEL_CACHE.set(local, key);
+  if (CAMEL_CACHE.size < CAMEL_CACHE_MAX_NAMES && local.length <= CAMEL_CACHE_MAX_LENGTH) {
+    CAMEL_CACHE.set(local, key);
+  }
   return key;
 }
 
