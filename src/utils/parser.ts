@@ -229,10 +229,14 @@ function decodeEntities(text: string): string {
   }
   let result = '';
   let last = 0;
+  let semicolon = -1;
   while (ampersand !== -1) {
-    const semicolon = text.indexOf(';', ampersand + 1);
-    if (semicolon === -1) {
-      break;
+    // Still the next `;` while it is ahead: searching anew at each `&` is quadratic for `&&&...;`.
+    if (semicolon < ampersand) {
+      semicolon = text.indexOf(';', ampersand + 1);
+      if (semicolon === -1) {
+        break;
+      }
     }
     const body = text.slice(ampersand + 1, semicolon);
     let decoded: string | undefined;
