@@ -1006,6 +1006,22 @@ export class Onvif extends EventEmitter<OnvifEvents> {
           }
           parseSOAPString<T>(xml, options).then(resolve, (error) => fail(error));
         });
+
+        // A connection that closes part-way through the body gives no 'end', and no 'error' on the
+        // request once there is a response. 'close' always comes, last.
+        response.on('close', () => {
+          if (alreadyReturned) {
+            return;
+          }
+          alreadyReturned = true;
+          bufs.length = 0;
+          fail(
+            new OnvifTransportError('Connection closed before the ONVIF SOAP response was complete', {
+              code: 'ECONNRESET',
+              statusCode,
+            }),
+          );
+        });
         return undefined;
       });
 
