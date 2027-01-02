@@ -167,7 +167,8 @@ export function isSenderNotAuthorizedFault(error: unknown): boolean {
   ]
     .filter((part): part is string => typeof part === 'string' && part.length > 0)
     .map((part) => part.toLowerCase().replace(/[\s_-]+/g, ''));
-  return normalized.some((part) => part.includes('notauthorized') || part.includes('sendernotauthorized'));
+  // Some cameras (IPC365) answer with wsse:InvalidSecurity when the WS-Security header is missing.
+  return normalized.some((part) => part.includes('notauthorized') || part.includes('wsse:invalidsecurity'));
 }
 
 export function toError(error: unknown): Error {
