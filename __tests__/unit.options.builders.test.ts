@@ -226,6 +226,43 @@ describe('Service options and builders', () => {
     expect(onvif.request).toHaveBeenCalled();
   });
 
+  it('retries getSystemDateAndTime when SOAP Fault is wsse:InvalidSecurity', async () => {
+    const onvif = new Onvif({
+      hostname: '127.0.0.1',
+      autoConnect: false,
+      useWSSecurity: true,
+      username: 'admin',
+      password: 'secret',
+    });
+    jest.spyOn(onvif as any, 'rawRequest').mockRejectedValueOnce(
+      new OnvifSoapFaultError('ONVIF SOAP Fault: An error was discovered processing the wsse:Security header.', {
+        faultCode: 's:Sender',
+        faultSubcode: 'wsse:InvalidSecurity',
+        faultReason: 'An error was discovered processing the wsse:Security header.',
+      }),
+    );
+    jest.spyOn(onvif, 'request').mockResolvedValueOnce([
+      {
+        getSystemDateAndTimeResponse: {
+          systemDateAndTime: {
+            dateTimeType: 'Manual',
+            daylightSavings: false,
+            UTCDateTime: {
+              date: { year: 2024, month: 6, day: 15 },
+              time: { hour: 12, minute: 30, second: 45 },
+            },
+          },
+        },
+      },
+      '<ok/>',
+    ]);
+
+    const result = await onvif.getSystemDateAndTime();
+    expect(result.dateTime).toEqual(new Date(Date.UTC(2024, 5, 15, 12, 30, 45)));
+    expect(onvif.timeShift).toBeDefined();
+    expect(onvif.request).toHaveBeenCalled();
+  });
+
   it('aborts an in-flight SOAP request via AbortSignal', async () => {
     const server = http.createServer((_req, res) => {
       // Never respond — wait for client abort
